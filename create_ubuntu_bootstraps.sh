@@ -68,9 +68,9 @@ prepare_chroot () {
 create_build_scripts () {
 	sdl2_version="2.32.10"
 	faudio_version="26.12"
-	vulkan_headers_version="1.4.369"
-	vulkan_loader_version="1.4.369"
-	spirv_headers_version="vulkan-sdk-1.4.363.0"
+	vulkan_headers_version="1.4.372"
+	vulkan_loader_version="1.4.372"
+	spirv_headers_version="vulkan-sdk-1.4.370.0"
 	libpcap_version="1.11.1"
 	libxkbcommon_version="1.13.1"
 	python3_version="3.12.16"
