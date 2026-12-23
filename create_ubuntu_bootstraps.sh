@@ -54,7 +54,7 @@ prepare_chroot () {
 	cp /etc/resolv.conf "${CHROOT_PATH}"/etc/resolv.conf
 
 	echo "Chrooting into ${CHROOT_PATH}"
-	chroot "${CHROOT_PATH}" /usr/bin/env LANG=en_US.UTF-8 TERM=xterm PATH="/bin:/sbin:/usr/bin:/usr/sbin" /opt/prepare_chroot.sh
+	chroot "${CHROOT_PATH}" /usr/bin/env LANG=en_US.UTF-8 TERM=xterm PATH="/bin:/sbin:/usr/bin:/usr/sbin" /opt/prepare_chroot.sh || exit 1
 
 	echo "Unmount chroot directories"
 	umount -l "${CHROOT_PATH}"
@@ -75,7 +75,7 @@ create_build_scripts () {
 	libxkbcommon_version="1.13.1"
 	python3_version="3.12.16"
 	meson_version="1.12.1"
-	cmake_version="4.5.2"
+	cmake_version="4.4.6"
 	ccache_version="4.14.4"
 	libglvnd_version="1.7.1"
 	bison_version="3.8.2"
@@ -152,9 +152,9 @@ wget -O p11-kit.tar.xz https://github.com/p11-glue/p11-kit/releases/download/${p
 wget -O libgpg-error.tar.bz2 https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-${libgpg_error_version}.tar.bz2
 wget -O libgcrypt.tar.bz2 https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-${libgcrypt_version}.tar.bz2
 sleep 5
-wget -O /usr/include/linux/ntsync.h https://raw.githubusercontent.com/zen-kernel/zen-kernel/refs/heads/6.15/main/include/uapi/linux/ntsync.h
+wget --tries=5 --waitretry=30 --retry-on-http-error=429 -O /usr/include/linux/ntsync.h https://raw.githubusercontent.com/zen-kernel/zen-kernel/refs/heads/6.15/main/include/uapi/linux/ntsync.h
 sleep 5
-wget -O /usr/include/linux/userfaultfd.h https://raw.githubusercontent.com/zen-kernel/zen-kernel/refs/heads/6.15/main/include/uapi/linux/userfaultfd.h
+wget --tries=5 --waitretry=30 --retry-on-http-error=429 -O /usr/include/linux/userfaultfd.h https://raw.githubusercontent.com/zen-kernel/zen-kernel/refs/heads/6.15/main/include/uapi/linux/userfaultfd.h
 if [ -d /usr/lib/i386-linux-gnu ]; then wget -O wine.deb https://dl.winehq.org/wine-builds/ubuntu/dists/bionic/main/binary-i386/wine-stable_4.0.3~bionic_i386.deb; fi
 if [ -d /usr/lib/x86_64-linux-gnu ]; then wget -O wine.deb https://dl.winehq.org/wine-builds/ubuntu/dists/bionic/main/binary-amd64/wine-stable_4.0.3~bionic_amd64.deb; fi
 git clone https://gitlab.freedesktop.org/gstreamer/gstreamer.git -b 1.22
@@ -194,7 +194,7 @@ cmake ../ccache-${ccache_version} && make -j$(nproc) && make install
 cd ../ && rm -r build && mkdir build && cd build
 cmake ../SDL2-${sdl2_version} && make -j$(nproc) && make install
 cd ../ && rm -r build && mkdir build && cd build
-cmake ../FAudio-${faudio_version} && make -j$(nproc) && make install
+cmake -DBUILD_SDL3=OFF ../FAudio-${faudio_version} && make -j$(nproc) && make install
 cd ../ && rm -r build && mkdir build && cd build
 cmake ../Vulkan-Headers-${vulkan_headers_version} && make -j$(nproc) && make install
 cd ../ && rm -r build && mkdir build && cd build
@@ -246,11 +246,12 @@ cd ../gnutls-${gnutls_version}
 ./configure --with-included-unistring --disable-doc
 make -j$(nproc) install
 cd ../libgpg-error-${libgpg_error_version}
-./configure
+./configure --build=\$(dpkg-architecture -qDEB_BUILD_GNU_TYPE)
 make -j$(nproc) install
 cd ../libgcrypt-${libgcrypt_version}
-./configure
+./configure --build=\$(dpkg-architecture -qDEB_BUILD_GNU_TYPE)
 make -j$(nproc) install
+for f in /usr/local/include/vulkan/vulkan.h /usr/local/lib/libvulkan.so /usr/local/lib/libFAudio.so /usr/local/include/spirv/unified1/spirv.h /usr/local/bin/ccache /usr/include/linux/ntsync.h /usr/local/lib/libgcrypt.so; do [ -s "\$f" ] || { echo "MISSING: \$f"; exit 1; }; done
 cd /opt && rm -r /opt/build_libs
 EOF
 
