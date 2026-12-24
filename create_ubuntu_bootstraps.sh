@@ -75,7 +75,7 @@ create_build_scripts () {
 	libxkbcommon_version="1.13.1"
 	python3_version="3.12.16"
 	meson_version="1.12.1"
-	cmake_version="4.4.6"
+	cmake_version="3.30.6"
 	ccache_version="4.14.4"
 	libglvnd_version="1.7.1"
 	bison_version="3.8.2"
@@ -249,7 +249,7 @@ cd ../libgpg-error-${libgpg_error_version}
 ./configure --build=\$(dpkg-architecture -qDEB_BUILD_GNU_TYPE)
 make -j$(nproc) install
 cd ../libgcrypt-${libgcrypt_version}
-./configure --build=\$(dpkg-architecture -qDEB_BUILD_GNU_TYPE)
+./configure --build=\$(dpkg-architecture -qDEB_BUILD_GNU_TYPE) LDFLAGS=-Wl,-rpath-link=/usr/local/lib
 make -j$(nproc) install
 for f in /usr/local/include/vulkan/vulkan.h /usr/local/lib/libvulkan.so /usr/local/lib/libFAudio.so /usr/local/include/spirv/unified1/spirv.h /usr/local/bin/ccache /usr/include/linux/ntsync.h /usr/local/lib/libgcrypt.so; do [ -s "\$f" ] || { echo "MISSING: \$f"; exit 1; }; done
 cd /opt && rm -r /opt/build_libs
