@@ -75,7 +75,7 @@ create_build_scripts () {
 	libxkbcommon_version="1.13.1"
 	python3_version="3.12.16"
 	meson_version="1.12.1"
-	cmake_version="3.30.6"
+	cmake_version="3.30.3"
 	ccache_version="4.14.4"
 	libglvnd_version="1.7.1"
 	bison_version="3.8.2"
